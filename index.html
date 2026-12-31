@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoPlay Hub — Private Arcade & Chat</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+
+  <!-- LOGIN GATE -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-badge">PRIVATE ARCADE</div>
+      <h1>DuoPlay Hub</h1>
+      <p class="subtitle">Cross-Border Gaming & Live Messaging</p>
+      <form id="login-form">
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Enter your username" required />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required />
+        </div>
+        <p id="login-error" class="error-msg"></p>
+        <button type="submit" class="btn-primary full-width">Enter Hub</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app-screen" class="app-layout hidden">
+    
+    <!-- TOP NAVBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="logo-dot"></span>
+        <h2>DuoPlay Hub</h2>
+      </div>
+
+      <!-- LIVE PRESENCE BAR (SEE EACH OTHER) -->
+      <div class="presence-bar" id="presence-bar">
+        <span class="status-indicator offline" id="partner-dot"></span>
+        <span id="partner-status-text">Waiting for partner to come online...</span>
+      </div>
+
+      <div class="topbar-right">
+        <span class="user-pill" id="current-user-badge">User</span>
+        <button id="btn-open-admin" class="btn-secondary hidden">Admin Panel</button>
+        <button id="btn-logout" class="btn-ghost">Logout</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT SPLIT -->
+    <div class="workspace">
+      
+      <!-- LEFT: ARCADE, SCOREBOARD & GAME STAGE -->
+      <main class="main-stage">
+        
+        <!-- NAVIGATION TABS -->
+        <div class="nav-tabs">
+          <button class="tab-btn active" data-tab="arcade">Game Arcade</button>
+          <button class="tab-btn" data-tab="scoreboard">Scoreboard & Levels</button>
+        </div>
+
+        <!-- TAB 1: GAME ARCADE -->
+        <section id="tab-arcade" class="tab-content active">
+          
+          <!-- GAME SELECTION GRID -->
+          <div id="game-lobby" class="game-grid">
+            
+            <!-- GOMOKU (ACTIVE IN PART 1) -->
+            <div class="game-card featured">
+              <div class="card-top">
+                <span class="tag live">READY TO PLAY</span>
+                <span class="level-tag">3 Levels</span>
+              </div>
+              <h3>Gomoku (Five in a Row)</h3>
+              <p>Classic strategy board game. Connect 5 stones horizontally, vertically, or diagonally.</p>
+              <div class="level-selector">
+                <label>Select Level:</label>
+                <select id="gomoku-level-select">
+                  <option value="1">Level 1: Classic (15×15 • No Timer)</option>
+                  <option value="2">Level 2: Rapid (15×15 • 20s Turn)</option>
+                  <option value="3">Level 3: Pro Blitz (19×19 • 12s Turn)</option>
+                </select>
+              </div>
+              <button class="btn-primary full-width" onclick="launchGomoku()">Play Gomoku Now</button>
+            </div>
+
+            <!-- UPCOMING GAMES (PART 2 & 3) -->
+            <div class="game-card">
+              <div class="card-top">
+                <span class="tag soon">PART 2</span>
+                <span class="level-tag">3 Modes</span>
+              </div>
+              <h3>International Chess</h3>
+              <p>Full 1v1 chess with Casual, Rapid (10m), and Blitz (3m) competitive levels.</p>
+              <button class="btn-disabled full-width" disabled>Unlocks in Part 2</button>
+            </div>
+
+            <div class="game-card">
+              <div class="card-top">
+                <span class="tag soon">PART 2</span>
+                <span class="level-tag">10 Stages</span>
+              </div>
+              <h3>Match-3 Battle</h3>
+              <p>Clear gems across 10 progressive stages and send blocker tiles to your partner.</p>
+              <button class="btn-disabled full-width" disabled>Unlocks in Part 2</button>
+            </div>
+
+            <div class="game-card">
+              <div class="card-top">
+                <span class="tag soon">PART 3</span>
+                <span class="level-tag">5 Boards</span>
+              </div>
+              <h3>Carrom Striker</h3>
+              <p>Physics-based striker battles with Queen bonus rules and obstacle arenas.</p>
+              <button class="btn-disabled full-width" disabled>Unlocks in Part 3</button>
+            </div>
+
+            <div class="game-card">
+              <div class="card-top">
+                <span class="tag soon">PART 3</span>
+                <span class="level-tag">5 Speeds</span>
+              </div>
+              <h3>Obstacle Runner</h3>
+              <p>Real-time side-scrolling race with live distance tracking against each other.</p>
+              <button class="btn-disabled full-width" disabled>Unlocks in Part 3</button>
+            </div>
+
+            <div class="game-card">
+              <div class="card-top">
+                <span class="tag soon">PART 3</span>
+                <span class="level-tag">5 Arenas</span>
+              </div>
+              <h3>Plants vs. Zombies 1v1</h3>
+              <p>Asymmetric lane defense: one commands plants while the other spawns zombies.</p>
+              <button class="btn-disabled full-width" disabled>Unlocks in Part 3</button>
+            </div>
+
+          </div>
+
+          <!-- ACTIVE GOMOKU ARENA -->
+          <div id="gomoku-arena" class="game-arena hidden">
+            <div class="arena-header">
+              <button class="btn-ghost" onclick="exitToLobby()">← Back to Arcade</button>
+              <div class="match-info">
+                <span id="gomoku-level-badge" class="badge-cyan">Level 1</span>
+                <span id="gomoku-turn-text" class="turn-banner">Black's Turn</span>
+                <span id="gomoku-timer" class="timer-badge hidden">20s</span>
+              </div>
+              <button class="btn-secondary" onclick="resetGomokuMatch()">New Round</button>
+            </div>
+
+            <div class="players-strip">
+              <div class="player-box" id="box-black">
+                <span class="stone black"></span>
+                <span id="name-black">Waiting for Black...</span>
+                <button class="btn-mini" onclick="claimSeat('black')">Sit Black</button>
+              </div>
+              <div class="vs-pill">VS</div>
+              <div class="player-box" id="box-white">
+                <span class="stone white"></span>
+                <span id="name-white">Waiting for White...</span>
+                <button class="btn-mini" onclick="claimSeat('white')">Sit White</button>
+              </div>
+            </div>
+
+            <div class="canvas-wrapper">
+              <canvas id="gomoku-canvas" width="540" height="540"></canvas>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- TAB 2: SCOREBOARD -->
+        <section id="tab-scoreboard" class="tab-content">
+          <div class="scoreboard-card">
+            <div class="sb-header">
+              <h3>Head-to-Head Hall of Fame</h3>
+              <p>Live synced victories, high scores, and highest unlocked levels</p>
+            </div>
+            <div class="table-responsive">
+              <table class="sb-table">
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>Total Points</th>
+                    <th>Gomoku Wins</th>
+                    <th>Chess Wins</th>
+                    <th>Match-3 Stage</th>
+                    <th>Carrom Wins</th>
+                    <th>Runner Best</th>
+                    <th>PvZ Wins</th>
+                  </tr>
+                </thead>
+                <tbody id="scoreboard-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- RIGHT: PERSISTENT LIVE CHAT -->
+      <aside class="chat-panel">
+        <div class="chat-header">
+          <div>
+            <h3>Private Chat</h3>
+            <span class="chat-sub" id="typing-indicator">Encrypted Room • Saved History</span>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <!-- Messages load here -->
+        </div>
+        <form id="chat-form" class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="Write a message..." autocomplete="off" required />
+          <button type="submit" class="btn-primary">Send</button>
+        </form>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL (ONLY VISIBLE TO YOU) -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Admin Control Panel</h3>
+        <button class="btn-ghost" onclick="closeAdminModal()">✕</button>
+      </div>
+      <p class="modal-desc">Create or remove login credentials. Only you have access to this panel.</p>
+      
+      <form id="create-user-form" class="admin-form">
+        <input type="text" id="new-display-name" placeholder="Display Name (e.g. Her Name)" required />
+        <input type="text" id="new-username" placeholder="Login Username" required />
+        <input type="text" id="new-password" placeholder="Login Password" required />
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+
+      <div class="user-list-section">
+        <h4>Active Accounts</h4>
+        <div id="admin-user-list" class="admin-user-list"></div>
