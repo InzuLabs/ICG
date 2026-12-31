@@ -15,7 +15,7 @@
       <div class="brand-badge">PRIVATE ARCADE</div>
       <h1>DuoPlay Hub</h1>
       <p class="subtitle">Cross-Border Gaming & Live Messaging</p>
-      <form id="login-form">
+      <div id="login-form">
         <div class="input-group">
           <label>Username</label>
           <input type="text" id="login-username" placeholder="Enter your username" required />
@@ -25,8 +25,8 @@
           <input type="password" id="login-password" placeholder="Enter your password" required />
         </div>
         <p id="login-error" class="error-msg"></p>
-        <button type="submit" class="btn-primary full-width">Enter Hub</button>
-      </form>
+        <button type="button" id="btn-login" class="btn-primary full-width">Enter Hub</button>
+      </div>
     </div>
   </div>
 
@@ -245,4 +245,3 @@
 
       <div class="user-list-section">
         <h4>Active Accounts</h4>
-        <div id="admin-user-list" class="admin-user-list"></div>
