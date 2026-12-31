@@ -19,8 +19,7 @@ let gomokuState = {
   timerInterval: null
 };
 
-document.getElementById("login-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+async function handleLogin() {
   const username = document.getElementById("login-username").value.trim().toLowerCase();
   const password = document.getElementById("login-password").value.trim();
   const errorEl = document.getElementById("login-error");
@@ -41,6 +40,11 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   currentUser = data;
   errorEl.textContent = "";
   enterApp();
+}
+
+document.getElementById("btn-login").addEventListener("click", handleLogin);
+document.getElementById("login-password").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") handleLogin();
 });
 
 document.getElementById("btn-logout").addEventListener("click", () => {
@@ -83,7 +87,7 @@ function initPresence() {
 
       if (partner) {
         dot.className = "status-indicator online";
-        text.textContent = `${partner.display_name} is Online • ${partner.activity}`;
+        text.textContent = partner.display_name + " is Online • " + partner.activity;
       } else {
         dot.className = "status-indicator offline";
         text.textContent = "Waiting for partner to come online...";
@@ -123,8 +127,8 @@ document.getElementById("create-user-form").addEventListener("submit", async (e)
   const password = document.getElementById("new-password").value.trim();
 
   const { error } = await sb.from("app_users").insert({
-    username,
-    password,
+    username: username,
+    password: password,
     display_name: displayName,
     is_admin: false
   });
@@ -135,7 +139,7 @@ document.getElementById("create-user-form").addEventListener("submit", async (e)
   }
 
   await sb.from("scoreboard").insert({
-    username,
+    username: username,
     display_name: displayName
   });
 
@@ -151,19 +155,18 @@ async function loadAdminUsers() {
   data.forEach((u) => {
     const row = document.createElement("div");
     row.className = "user-row";
-    row.innerHTML = `
-      <div>
-        <strong>${u.display_name}</strong> (@${u.username}) 
-        <span style="color:#94a3b8; margin-left:8px;">Pass: ${u.password}</span>
-      </div>
-      ${u.is_admin ? '<span style="color:#38bdf8;">ADMIN</span>' : `<button class="btn-ghost" onclick="deleteUser('${u.username}')">Delete</button>`}
-    `;
+    const actionHtml = u.is_admin
+      ? '<span style="color:#38bdf8;">ADMIN</span>'
+      : '<button class="btn-ghost" onclick="deleteUser(\'' + u.username + '\')">Delete</button>';
+    row.innerHTML =
+      '<div><strong>' + u.display_name + '</strong> (@' + u.username + ') ' +
+      '<span style="color:#94a3b8; margin-left:8px;">Pass: ' + u.password + '</span></div>' + actionHtml;
     listEl.appendChild(row);
   });
 }
 
 async function deleteUser(username) {
-  if (!confirm(`Delete account @${username}?`)) return;
+  if (!confirm("Delete account @" + username + "?")) return;
   await sb.from("app_users").delete().eq("username", username);
   await sb.from("scoreboard").delete().eq("username", username);
   loadAdminUsers();
@@ -191,13 +194,13 @@ function renderMessage(msg) {
   const container = document.getElementById("chat-messages");
   const isMine = msg.sender_username === currentUser.username;
   const div = document.createElement("div");
-  div.className = `msg-bubble ${isMine ? "mine" : "theirs"}`;
+  div.className = "msg-bubble " + (isMine ? "mine" : "theirs");
 
   const time = new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  div.innerHTML = `
-    <span class="msg-meta">${isMine ? "You" : msg.sender_name} • ${time}</span>
-    <div>${escapeHtml(msg.message)}</div>
-  `;
+  const senderLabel = isMine ? "You" : msg.sender_name;
+  div.innerHTML =
+    '<span class="msg-meta">' + senderLabel + " • " + time + "</span>" +
+    "<div>" + escapeHtml(msg.message) + "</div>";
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
 }
@@ -225,7 +228,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
     btn.classList.add("active");
-    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
   });
 });
 
@@ -246,16 +249,15 @@ async function refreshScoreboard() {
   if (!data) return;
   data.forEach((row) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><strong>${row.display_name}</strong></td>
-      <td style="color:#38bdf8; font-weight:700;">${row.total_points} pts</td>
-      <td>${row.gomoku_wins}</td>
-      <td>${row.chess_wins}</td>
-      <td>Stage ${row.match3_best_level}</td>
-      <td>${row.carrom_wins}</td>
-      <td>${row.runner_best_score}m</td>
-      <td>${row.pvz_wins}</td>
-    `;
+    tr.innerHTML =
+      "<td><strong>" + row.display_name + "</strong></td>" +
+      '<td style="color:#38bdf8; font-weight:700;">' + row.total_points + " pts</td>" +
+      "<td>" + row.gomoku_wins + "</td>" +
+      "<td>" + row.chess_wins + "</td>" +
+      "<td>Stage " + row.match3_best_level + "</td>" +
+      "<td>" + row.carrom_wins + "</td>" +
+      "<td>" + row.runner_best_score + "m</td>" +
+      "<td>" + row.pvz_wins + "</td>";
     tbody.appendChild(tr);
   });
 }
@@ -267,7 +269,7 @@ async function launchGomoku() {
   const selectedLevel = parseInt(document.getElementById("gomoku-level-select").value);
   document.getElementById("game-lobby").classList.add("hidden");
   document.getElementById("gomoku-arena").classList.remove("hidden");
-  await updateMyActivity(`Playing Gomoku (Level ${selectedLevel})`);
+  await updateMyActivity("Playing Gomoku (Level " + selectedLevel + ")");
 
   const { data } = await sb.from("game_rooms").select("*").eq("room_id", gomokuState.roomId).single();
   if (!data) {
@@ -340,17 +342,17 @@ function syncGomokuFromDB(data) {
   gomokuState.whitePlayer = data.player_white;
   gomokuState.winner = data.winner;
 
-  document.getElementById("gomoku-level-badge").textContent = `Level ${data.level}`;
+  document.getElementById("gomoku-level-badge").textContent = "Level " + data.level;
   document.getElementById("name-black").textContent = data.player_black || "Empty Seat";
   document.getElementById("name-white").textContent = data.player_white || "Empty Seat";
 
   const turnEl = document.getElementById("gomoku-turn-text");
   if (data.winner) {
-    turnEl.textContent = `🏆 ${data.winner} Wins!`;
+    turnEl.textContent = "🏆 " + data.winner + " Wins!";
     turnEl.style.color = "#34d399";
     clearInterval(gomokuState.timerInterval);
   } else {
-    turnEl.textContent = `${data.current_turn.toUpperCase()}'s Turn`;
+    turnEl.textContent = data.current_turn.toUpperCase() + "'s Turn";
     turnEl.style.color = "#fbbf24";
     handleGomokuTimer();
   }
@@ -369,11 +371,11 @@ function handleGomokuTimer() {
 
   timerEl.classList.remove("hidden");
   gomokuState.timerSeconds = gomokuState.level === 2 ? 20 : 12;
-  timerEl.textContent = `${gomokuState.timerSeconds}s`;
+  timerEl.textContent = gomokuState.timerSeconds + "s";
 
   gomokuState.timerInterval = setInterval(() => {
     gomokuState.timerSeconds--;
-    timerEl.textContent = `${gomokuState.timerSeconds}s`;
+    timerEl.textContent = gomokuState.timerSeconds + "s";
     if (gomokuState.timerSeconds <= 0) {
       clearInterval(gomokuState.timerInterval);
       const nextTurn = gomokuState.turn === "black" ? "white" : "black";
@@ -406,7 +408,7 @@ function drawGomokuBoard() {
 
   for (let r = 0; r < N; r++) {
     for (let c = 0; c < N; c++) {
-      const val = gomokuState.board[r]?.[c];
+      const val = gomokuState.board[r] ? gomokuState.board[r][c] : 0;
       if (!val) continue;
       const x = pad + c * cell;
       const y = pad + r * cell;
@@ -473,7 +475,7 @@ canvas.addEventListener("click", async (e) => {
 
 function checkGomokuWin(board, r, c, player) {
   const N = board.length;
-  const dirs = [[1,0], [0,1], [1,1], [1,-1]];
+  const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
   for (const [dr, dc] of dirs) {
     let count = 1;
     for (let step = 1; step < 5; step++) {
