@@ -1,6 +1,8 @@
-const SUPABASE_URL = "https://jabngxgusknrfbzckxeb.supabase.co";
+import { createClient } from "https://esm.sh";
+
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_qYoFOydNs4PluLDBdJfltg_H8w0xwPa";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUser = null;
 let currentActivity = "In Lobby";
@@ -116,9 +118,9 @@ document.getElementById("btn-open-admin").addEventListener("click", () => {
   loadAdminUsers();
 });
 
-function closeAdminModal() {
+window.closeAdminModal = function () {
   document.getElementById("admin-modal").classList.add("hidden");
-}
+};
 
 document.getElementById("create-user-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -159,19 +161,18 @@ async function loadAdminUsers() {
       ? '<span style="color:#38bdf8;">ADMIN</span>'
       : '<button class="btn-ghost" onclick="deleteUser(\'' + u.username + '\')">Delete</button>';
     row.innerHTML =
-      '<div><strong>' + u.display_name + '</strong> (@' + u.username + ') ' +
-      '<span style="color:#94a3b8; margin-left:8px;">Pass: ' + u.password + '</span></div>' + actionHtml;
+      "<div><strong>" + u.display_name + "</strong> (@" + u.username + ") " +
+      '<span style="color:#94a3b8; margin-left:8px;">Pass: ' + u.password + "</span></div>" + actionHtml;
     listEl.appendChild(row);
   });
 }
 
-async function deleteUser(username) {
+window.deleteUser = async function (username) {
   if (!confirm("Delete account @" + username + "?")) return;
   await sb.from("app_users").delete().eq("username", username);
   await sb.from("scoreboard").delete().eq("username", username);
   loadAdminUsers();
-}
-
+};
 async function initChat() {
   const { data } = await sb
     .from("chat_messages")
@@ -265,7 +266,7 @@ async function refreshScoreboard() {
 const canvas = document.getElementById("gomoku-canvas");
 const ctx = canvas.getContext("2d");
 
-async function launchGomoku() {
+window.launchGomoku = async function () {
   const selectedLevel = parseInt(document.getElementById("gomoku-level-select").value);
   document.getElementById("game-lobby").classList.add("hidden");
   document.getElementById("gomoku-arena").classList.remove("hidden");
@@ -277,14 +278,14 @@ async function launchGomoku() {
   } else {
     syncGomokuFromDB(data);
   }
-}
+};
 
-function exitToLobby() {
+window.exitToLobby = function () {
   clearInterval(gomokuState.timerInterval);
   document.getElementById("gomoku-arena").classList.add("hidden");
   document.getElementById("game-lobby").classList.remove("hidden");
   updateMyActivity("In Game Arcade");
-}
+};
 
 async function createFreshGomokuRoom(level) {
   const size = level === 3 ? 19 : 15;
@@ -305,7 +306,7 @@ async function createFreshGomokuRoom(level) {
   syncGomokuFromDB(roomData);
 }
 
-async function resetGomokuMatch() {
+window.resetGomokuMatch = async function () {
   const selectedLevel = parseInt(document.getElementById("gomoku-level-select").value);
   const size = selectedLevel === 3 ? 19 : 15;
   const emptyBoard = Array.from({ length: size }, () => Array(size).fill(0));
@@ -316,12 +317,12 @@ async function resetGomokuMatch() {
     current_turn: "black",
     winner: null
   }).eq("room_id", gomokuState.roomId);
-}
+};
 
-async function claimSeat(color) {
+window.claimSeat = async function (color) {
   const field = color === "black" ? "player_black" : "player_white";
   await sb.from("game_rooms").update({ [field]: currentUser.display_name }).eq("room_id", gomokuState.roomId);
-}
+};
 
 function initGomokuRealtime() {
   sb.channel("public:game_rooms")
@@ -472,23 +473,23 @@ canvas.addEventListener("click", async (e) => {
     }
   }
 });
-
 function checkGomokuWin(board, r, c, player) {
-  const N = board.length;
-  const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
-  for (const [dr, dc] of dirs) {
-    let count = 1;
-    for (let step = 1; step < 5; step++) {
-      const nr = r + dr * step, nc = c + dc * step;
-      if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === player) count++;
-      else break;
-    }
-    for (let step = 1; step < 5; step++) {
-      const nr = r - dr * step, nc = c - dc * step;
-      if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === player) count++;
-      else break;
-    }
-    if (count >= 5) return true;
-  }
-  return false;
+const N = board.length;
+const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+for (const [dr, dc] of dirs) {
+let count = 1;
+for (let step = 1; step < 5; step++) {
+const nr = r + dr * step, nc = c + dc * step;
+if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === player) count++;
+else break;
 }
+for (let step = 1; step < 5; step++) {
+const nr = r - dr * step, nc = c - dc * step;
+if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === player) count++;
+else break;
+}
+if (count >= 5) return true;
+}
+return false;
+}
+
