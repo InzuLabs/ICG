@@ -329,8 +329,6 @@ document.getElementById("game-lobby").classList.remove("hidden");
 updateMyActivity("In Game Arcade");
 };
 
-
-```javascript
 // ==========================================
 // 5. GAME 1: MULTI-LEVEL GOMOKU
 // ==========================================
@@ -805,4 +803,5 @@ writeR--;
 }
 return totalCleared;
 }
-}
+
+
