@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DuoPlay Hub — Private Arcade & Chat</title>
   <link rel="stylesheet" href="style.css" />
-  
 </head>
 <body>
 
@@ -40,7 +39,6 @@
         <h2>DuoPlay Hub</h2>
       </div>
 
-      <!-- LIVE PRESENCE BAR (SEE EACH OTHER) -->
       <div class="presence-bar" id="presence-bar">
         <span class="status-indicator offline" id="partner-dot"></span>
         <span id="partner-status-text">Waiting for partner to come online...</span>
@@ -48,7 +46,7 @@
 
       <div class="topbar-right">
         <span class="user-pill" id="current-user-badge">User</span>
-        <button id="btn-open-admin" class="btn-secondary hidden">Admin Panel</button>
+        <button id="btn-open-admin" class="btn-secondary hidden">Admin</button>
         <button id="btn-logout" class="btn-ghost">Logout</button>
       </div>
     </header>
@@ -59,7 +57,6 @@
       <!-- LEFT: ARCADE, SCOREBOARD & GAME STAGE -->
       <main class="main-stage">
         
-        <!-- NAVIGATION TABS -->
         <div class="nav-tabs">
           <button class="tab-btn active" data-tab="arcade">Game Arcade</button>
           <button class="tab-btn" data-tab="scoreboard">Scoreboard & Levels</button>
@@ -68,10 +65,9 @@
         <!-- TAB 1: GAME ARCADE -->
         <section id="tab-arcade" class="tab-content active">
           
-          <!-- GAME SELECTION GRID -->
           <div id="game-lobby" class="game-grid">
             
-            <!-- GOMOKU (ACTIVE IN PART 1) -->
+            <!-- 1. GOMOKU -->
             <div class="game-card featured">
               <div class="card-top">
                 <span class="tag live">READY TO PLAY</span>
@@ -87,30 +83,55 @@
                   <option value="3">Level 3: Pro Blitz (19×19 • 12s Turn)</option>
                 </select>
               </div>
-              <button class="btn-primary full-width" onclick="launchGomoku()">Play Gomoku Now</button>
+              <button class="btn-primary full-width" onclick="launchGomoku()">Play Gomoku</button>
             </div>
 
-            <!-- UPCOMING GAMES (PART 2 & 3) -->
-            <div class="game-card">
+            <!-- 2. INTERNATIONAL CHESS -->
+            <div class="game-card featured">
               <div class="card-top">
-                <span class="tag soon">PART 2</span>
+                <span class="tag live">READY TO PLAY</span>
                 <span class="level-tag">3 Modes</span>
               </div>
               <h3>International Chess</h3>
-              <p>Full 1v1 chess with Casual, Rapid (10m), and Blitz (3m) competitive levels.</p>
-              <button class="btn-disabled full-width" disabled>Unlocks in Part 2</button>
+              <p>Full 1v1 synced chess with legal move highlights across 3 competitive time levels.</p>
+              <div class="level-selector">
+                <label>Select Mode:</label>
+                <select id="chess-level-select">
+                  <option value="1">Mode 1: Casual (No Timer)</option>
+                  <option value="2">Mode 2: Rapid (10 Min Clock)</option>
+                  <option value="3">Mode 3: Blitz (3 Min Clock)</option>
+                </select>
+              </div>
+              <button class="btn-primary full-width" onclick="launchChess()">Play Chess</button>
             </div>
 
-            <div class="game-card">
+            <!-- 3. MATCH-3 BATTLE -->
+            <div class="game-card featured">
               <div class="card-top">
-                <span class="tag soon">PART 2</span>
+                <span class="tag live">READY TO PLAY</span>
                 <span class="level-tag">10 Stages</span>
               </div>
-              <h3>Match-3 Battle</h3>
-              <p>Clear gems across 10 progressive stages and send blocker tiles to your partner.</p>
-              <button class="btn-disabled full-width" disabled>Unlocks in Part 2</button>
+              <h3>Match-3 Gem Battle</h3>
+              <p>Clear gems across 10 progressive stages with ice blockers and live score races.</p>
+              <div class="level-selector">
+                <label>Select Stage:</label>
+                <select id="m3-level-select">
+                  <option value="1">Stage 1: Crystal Garden (Target 500)</option>
+                  <option value="2">Stage 2: Twin Gems (Target 800)</option>
+                  <option value="3">Stage 3: Frost Tiles (Target 1100)</option>
+                  <option value="4">Stage 4: Ruby Rush (Target 1400)</option>
+                  <option value="5">Stage 5: Deep Glacier (Target 1800)</option>
+                  <option value="6">Stage 6: Starlight Grid (Target 2200)</option>
+                  <option value="7">Stage 7: Ice Fortress (Target 2600)</option>
+                  <option value="8">Stage 8: Diamond Storm (Target 3000)</option>
+                  <option value="9">Stage 9: Grand Master (Target 3500)</option>
+                  <option value="10">Stage 10: Eternal Crown (Target 4200)</option>
+                </select>
+              </div>
+              <button class="btn-primary full-width" onclick="launchMatch3()">Play Match-3</button>
             </div>
 
+            <!-- UPCOMING PART 3 GAMES -->
             <div class="game-card">
               <div class="card-top">
                 <span class="tag soon">PART 3</span>
@@ -140,38 +161,54 @@
               <p>Asymmetric lane defense: one commands plants while the other spawns zombies.</p>
               <button class="btn-disabled full-width" disabled>Unlocks in Part 3</button>
             </div>
-
-          </div>
-
-          <!-- ACTIVE GOMOKU ARENA -->
-          <div id="gomoku-arena" class="game-arena hidden">
+          <!-- ARENA 2: INTERNATIONAL CHESS -->
+          <div id="chess-arena" class="game-arena hidden">
             <div class="arena-header">
-              <button class="btn-ghost" onclick="exitToLobby()">← Back to Arcade</button>
+              <button class="btn-ghost" onclick="exitToLobby()">← Arcade</button>
               <div class="match-info">
-                <span id="gomoku-level-badge" class="badge-cyan">Level 1</span>
-                <span id="gomoku-turn-text" class="turn-banner">Black's Turn</span>
-                <span id="gomoku-timer" class="timer-badge hidden">20s</span>
+                <span id="chess-mode-badge" class="badge-cyan">Mode 1</span>
+                <span id="chess-turn-text" class="turn-banner">White's Turn</span>
               </div>
-              <button class="btn-secondary" onclick="resetGomokuMatch()">New Round</button>
+              <button class="btn-secondary" onclick="resetChessMatch()">New Game</button>
             </div>
 
             <div class="players-strip">
-              <div class="player-box" id="box-black">
-                <span class="stone black"></span>
-                <span id="name-black">Waiting for Black...</span>
-                <button class="btn-mini" onclick="claimSeat('black')">Sit Black</button>
+              <div class="player-box">
+                <span class="stone white"></span>
+                <span id="chess-name-white">Empty Seat</span>
+                <span id="chess-clock-white" class="badge-cyan hidden">10:00</span>
+                <button class="btn-mini" onclick="claimChessSeat('w')">Sit White</button>
               </div>
               <div class="vs-pill">VS</div>
-              <div class="player-box" id="box-white">
-                <span class="stone white"></span>
-                <span id="name-white">Waiting for White...</span>
-                <button class="btn-mini" onclick="claimSeat('white')">Sit White</button>
+              <div class="player-box">
+                <span class="stone black"></span>
+                <span id="chess-name-black">Empty Seat</span>
+                <span id="chess-clock-black" class="badge-cyan hidden">10:00</span>
+                <button class="btn-mini" onclick="claimChessSeat('b')">Sit Black</button>
               </div>
             </div>
 
-            <div class="canvas-wrapper">
-              <canvas id="gomoku-canvas" width="540" height="540"></canvas>
+            <div id="chess-board" class="chess-board"></div>
+          </div>
+
+          <!-- ARENA 3: MATCH-3 GEM BATTLE -->
+          <div id="m3-arena" class="game-arena hidden">
+            <div class="arena-header">
+              <button class="btn-ghost" onclick="exitToLobby()">← Arcade</button>
+              <div class="match-info">
+                <span id="m3-stage-badge" class="badge-cyan">Stage 1</span>
+                <span id="m3-status-text" class="turn-banner">Match 3 Gems!</span>
+              </div>
+              <button class="btn-secondary" onclick="resetMatch3()">Restart Stage</button>
             </div>
+
+            <div class="m3-stats">
+              <div>Score: <span id="m3-score" style="color:#38bdf8;">0</span> / <span id="m3-target">500</span></div>
+              <div>Moves: <span id="m3-moves" style="color:#fbbf24;">25</span></div>
+              <div>Partner Best: <span id="m3-partner-stage" style="color:#34d399;">Stage 1</span></div>
+            </div>
+
+            <div id="m3-board" class="m3-board"></div>
           </div>
 
         </section>
@@ -197,9 +234,7 @@
                     <th>PvZ Wins</th>
                   </tr>
                 </thead>
-                <tbody id="scoreboard-body">
-                  <!-- Populated dynamically -->
-                </tbody>
+                <tbody id="scoreboard-body"></tbody>
               </table>
             </div>
           </div>
@@ -207,27 +242,31 @@
 
       </main>
 
-      <!-- RIGHT: PERSISTENT LIVE CHAT -->
-      <aside class="chat-panel">
+      <!-- RIGHT: COLLAPSIBLE PRIVATE CHAT -->
+      <aside class="chat-panel" id="chat-panel">
         <div class="chat-header">
           <div>
             <h3>Private Chat</h3>
             <span class="chat-sub" id="typing-indicator">Encrypted Room • Saved History</span>
           </div>
+          <button class="btn-ghost btn-close-chat" onclick="toggleMobileChat(false)">Hide ↓</button>
         </div>
-        <div class="chat-messages" id="chat-messages">
-          <!-- Messages load here -->
-        </div>
+        <div class="chat-messages" id="chat-messages"></div>
         <form id="chat-form" class="chat-input-area">
           <input type="text" id="chat-input" placeholder="Write a message..." autocomplete="off" required />
           <button type="submit" class="btn-primary">Send</button>
         </form>
       </aside>
 
+      <!-- MOBILE FLOATING CHAT BUTTON -->
+      <button class="mobile-chat-fab" id="mobile-chat-fab" onclick="toggleMobileChat(true)">
+        💬 Chat <span class="unread-dot hidden" id="unread-badge">0</span>
+      </button>
+
     </div>
   </div>
 
-  <!-- ADMIN MODAL (ONLY VISIBLE TO YOU) -->
+  <!-- ADMIN MODAL -->
   <div id="admin-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -253,3 +292,5 @@
   <script type="module" src="app.js"></script>
 </body>
 </html>
+
+          </div>
